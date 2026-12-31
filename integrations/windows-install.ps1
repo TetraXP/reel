@@ -9,7 +9,8 @@ if (Get-ScheduledTask -TaskName $task -ErrorAction SilentlyContinue) { throw 'Th
 if (-not (Test-Path -LiteralPath (Join-Path $folder 'sites.json'))) { throw 'Missing sites.json' }
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'windows-check.ps1') -Destination $script
 $exe = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
-$action = New-ScheduledTaskAction -Execute $exe -WorkingDirectory $folder -Argument ('-NoProfile -NonInteractive -WindowStyle Hidden -File "' + $script + '"')
+# PowerShell flashes a console before -WindowStyle Hidden applies. A headless console host never opens one.
+$action = New-ScheduledTaskAction -Execute "$env:SystemRoot\System32\conhost.exe" -WorkingDirectory $folder -Argument ('--headless "' + $exe + '" -NoProfile -NonInteractive -WindowStyle Hidden -File "' + $script + '"')
 $clock = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(3) -RepetitionInterval (New-TimeSpan -Minutes 3)
 $user = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
 $login = New-ScheduledTaskTrigger -AtLogOn -User $user
