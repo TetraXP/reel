@@ -188,6 +188,18 @@ fn admin_requires_token_and_live_tabs_stay_on_their_release() {
     );
     let link = || location(&request(host, "GET", "/live/studio/", "", ""));
     let old = link();
+    let origin = format!("Origin: http://{host}\r\n");
+    let probe = request(&old, "HEAD", "/?reel-ready", &origin, "");
+    assert!(probe.contains(&format!("Access-Control-Allow-Origin: http://{host}\r\n")));
+    assert!(probe.ends_with("\r\n\r\n"));
+    for (method, path, source) in [
+        ("GET", "/?reel-ready", origin.as_str()),
+        ("HEAD", "/", origin.as_str()),
+        ("HEAD", "/?reel-ready", "Origin: http://127.0.0.1:1\r\n"),
+        ("HEAD", "/?reel-ready", "Origin: https://example.org\r\n"),
+    ] {
+        assert!(!request(&old, method, path, source, "").contains("Access-Control-Allow-Origin"));
+    }
     fs::write(root.join("studio/dist/index.html"), "two").unwrap();
     run(root, &["save", "studio/dist"]);
     let new = link();

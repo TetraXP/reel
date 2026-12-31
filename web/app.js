@@ -204,6 +204,28 @@ $('split').oninput = () => {
   $('split').setAttribute('aria-valuetext', percent + '% left, ' + (100 - percent) + '% right');
 };
 
+// WSL can accept a connection in Linux before Windows forwards the new port.
+// An iframe also fires load for a connection error, so probe from this browser.
+async function waitForPreview(url, serial) {
+  const deadline = performance.now() + 10000;
+  let backoff = 60;
+  while (serial === previewSerial) {
+    let response;
+    try {
+      response = await fetch(url + '?reel-ready', {
+        method: 'HEAD', cache: 'no-store', credentials: 'omit', redirect: 'error',
+        signal: AbortSignal.timeout(1200),
+      });
+    } catch {
+      // The loopback port may still be starting.
+    }
+    if (response?.status === 200) return;
+    if (performance.now() >= deadline) throw Error('Cannot reach the local preview. Retry or restart Reel.');
+    await new Promise(resolve => setTimeout(resolve, backoff));
+    backoff = Math.min(350, backoff * 2);
+  }
+}
+
 function showPreview(delay = 0) {
   const serial = ++previewSerial;
   const left = reference();
@@ -218,6 +240,8 @@ function showPreview(delay = 0) {
     try {
       const pair = left ? [left, right] : [right];
       const previews = await Promise.all(pair.map(r => api('preview', { id: r.id })));
+      if (serial !== previewSerial) return;
+      await Promise.all(previews.map(({ url }) => waitForPreview(url, serial)));
       if (serial !== previewSerial) return;
       let waiting = pair.length;
       const frames = pair.map((r, i) => {

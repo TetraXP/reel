@@ -22,7 +22,25 @@ pub struct Preview {
 }
 
 impl Preview {
-    pub fn start(root: &Path, mut entries: Vec<Entry>, lease: File) -> Result<Self> {
+    pub fn start(root: &Path, entries: Vec<Entry>, lease: File) -> Result<Self> {
+        Self::listen(root, entries, lease, None)
+    }
+
+    pub fn for_timeline(root: &Path, entries: Vec<Entry>, lease: File, port: u16) -> Result<Self> {
+        Self::listen(
+            root,
+            entries,
+            lease,
+            Some(format!("http://127.0.0.1:{port}")),
+        )
+    }
+
+    fn listen(
+        root: &Path,
+        mut entries: Vec<Entry>,
+        lease: File,
+        timeline: Option<String>,
+    ) -> Result<Self> {
         // The manifest is the only route table. Never join a URL to a filesystem path.
         for entry in &entries {
             ensure!(
@@ -41,6 +59,15 @@ impl Preview {
             .spawn(move || {
                 for request in listener.incoming_requests() {
                     let mut response = route(&request, &host, &root, &entries);
+                    // Allow only the owning timeline to test the index without reading site data.
+                    if request.method() == &Method::Head
+                        && request.url() == "/?reel-ready"
+                        && response.status_code().0 == 200
+                        && let Some(origin) = timeline.as_deref()
+                        && field(&request, "Origin") == Some(origin)
+                    {
+                        response.add_header(header("Access-Control-Allow-Origin", origin));
+                    }
                     response.add_header(header("Content-Security-Policy", POLICY));
                     response.add_header(header("X-Content-Type-Options", "nosniff"));
                     response.add_header(header("X-DNS-Prefetch-Control", "off"));

@@ -99,6 +99,7 @@ struct App<'a> {
     root: &'a Path,
     views: VecDeque<View>,
     host: String,
+    port: u16,
     bearer: String,
     approval: Option<production::Approval>,
 }
@@ -119,7 +120,8 @@ impl App<'_> {
                 self.views.len() < 24,
                 "Close and restart Reel to release old preview ports"
             );
-            let server = Preview::start(self.root, store.entries(id)?, store.lease(id)?)?;
+            let server =
+                Preview::for_timeline(self.root, store.entries(id)?, store.lease(id)?, self.port)?;
             View {
                 id,
                 server,
@@ -348,6 +350,11 @@ pub fn serve(root: &Path, port: u16, open: bool) -> Result<()> {
         root,
         views: VecDeque::new(),
         host,
+        port: server
+            .server_addr()
+            .to_ip()
+            .context("Expected TCP listener")?
+            .port(),
         bearer: format!("Bearer {token}"),
         approval: None,
     };
@@ -367,7 +374,7 @@ pub fn serve(root: &Path, port: u16, open: bool) -> Result<()> {
             ("Cross-Origin-Opener-Policy", "same-origin"),
             (
                 "Content-Security-Policy",
-                "default-src 'self'; frame-src http://127.0.0.1:*; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; img-src 'self' data:; form-action 'none'",
+                "default-src 'self'; connect-src 'self' http://127.0.0.1:*; frame-src http://127.0.0.1:*; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; img-src 'self' data:; form-action 'none'",
             ),
         ] {
             response.add_header(header(k, v));
