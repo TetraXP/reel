@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>@@TITLE@@ · Meridian</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#172337;color:#fff9ef;font:14px system-ui,sans-serif}
+main{isolation:isolate;position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(18px,4.3vmin,48px) 5.5vw}
+canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+header,footer,button,nav{display:flex;align-items:center}header,footer{justify-content:space-between}header{font-weight:550;font-size:clamp(17px,1.8vw,26px);letter-spacing:-.05em}
+small{font:500 clamp(10px,1vw,13px) ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}
+h1{font:normal clamp(52px,11vw,24vh)/.98 Georgia,serif;letter-spacing:-.05em;margin:.12em 0 .2em -.045em}section{padding:8vh 0 0;text-shadow:0 1px 15px #0c132824}section small{letter-spacing:.26em}nav{gap:8px}button{background:#0b1a2622;color:inherit;border:1px solid #fff9;border-radius:100%;width:44px;height:44px;justify-content:center;cursor:pointer}button:hover{background:#fff2}svg{width:20px;fill:none;stroke:currentColor;stroke-width:1.5}
+@media(max-width:560px){section{padding-top:20vh}h1{font-size:14vw}small{font-size:10px}header small{letter-spacing:.08em}}
+</style>
+<main data-edition="@@EDITION@@">
+<canvas aria-hidden="true"></canvas>
+<header>Meridian<small>Alpine studies</small></header>
+<section><small id="ridge"></small><h1>@@TITLE@@</h1></section>
+<footer><small id="location"></small><nav aria-label="Landscapes">
+<button aria-label="Previous landscape"><svg viewBox="0 0 20 20"><path d="m9 4-6 6 6 6M3 10h14"/></svg></button>
+<button aria-label="Next landscape"><svg viewBox="0 0 20 20"><path d="m11 4 6 6-6 6M3 10h14"/></svg></button>
+</nav></footer>
+</main>
+<script src="gallery.js"></script>
+</html>

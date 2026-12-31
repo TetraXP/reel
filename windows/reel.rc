@@ -1,0 +1,24 @@
+1 ICON "reel.ico"
+101 RCDATA "engine.gz"
+1 VERSIONINFO
+FILEVERSION 0,3,0,0
+PRODUCTVERSION 0,3,0,0
+FILEOS 0x40004
+FILETYPE 1
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "FileDescription", "Reel desktop launcher\0"
+            VALUE "FileVersion", "0.3.0\0"
+            VALUE "ProductVersion", "0.3.0\0"
+            VALUE "ProductName", "Reel\0"
+            VALUE "OriginalFilename", "Reel.exe\0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 1200
+    END
+END

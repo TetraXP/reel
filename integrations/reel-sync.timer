@@ -1,0 +1,10 @@
+[Unit]
+Description=Check release markers for deployments outside ship
+
+[Timer]
+OnStartupSec=90s
+OnUnitInactiveSec=3min
+AccuracySec=10s
+
+[Install]
+WantedBy=timers.target

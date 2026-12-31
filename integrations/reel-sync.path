@@ -1,0 +1,8 @@
+[Unit]
+Description=Check Reel after a local deployment finishes
+
+[Path]
+PathChanged=%h/.cache/reel/example.lock
+
+[Install]
+WantedBy=paths.target

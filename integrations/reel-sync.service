@@ -1,0 +1,10 @@
+[Unit]
+Description=Capture new public releases in Reel
+
+[Service]
+Type=oneshot
+Environment=PATH=%h/.local/bin:%h/.local/share/node/current/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=%h/.local/bin/reel sync --poll
+TimeoutStartSec=5min
+UMask=0077
+Nice=10
