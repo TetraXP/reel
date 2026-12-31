@@ -1,10 +1,11 @@
 [CmdletBinding()]
 param (
-    [string]$Exe = (Join-Path $PSScriptRoot 'Reel.exe'),
+    [string]$Exe,
     [string]$Reel,
     [string]$Zig = 'zig.exe'
 )
 $ErrorActionPreference = 'Stop'
+if (-not $Exe) { $Exe = Join-Path $PSScriptRoot 'Reel.exe' }
 $Exe = (Resolve-Path $Exe).Path
 $pe = [IO.File]::ReadAllBytes($Exe)
 $header = [BitConverter]::ToInt32($pe,60)

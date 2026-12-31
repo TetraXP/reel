@@ -2,9 +2,10 @@
 param (
     [Parameter(Mandatory)][string]$Reel,
     [string]$Zig = 'zig.exe',
-    [string]$Output = (Join-Path $PSScriptRoot 'Reel.exe')
+    [string]$Output
 )
 $ErrorActionPreference = 'Stop'
+if (-not $Output) { $Output = Join-Path $PSScriptRoot 'Reel.exe' }
 $compiler = (Get-Command $Zig -CommandType Application).Source
 $payload = [IO.File]::ReadAllBytes((Resolve-Path $Reel).Path)
 if ($payload.Length -lt 64 -or [BitConverter]::ToString($payload, 0, 6) -ne '7F-45-4C-46-02-01' -or
